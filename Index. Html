@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog Platform with Comments</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+body{
+background:#f4f4f4;
+padding:20px;
+}
+.container{
+max-width:900px;
+margin:auto;
+}
+h1{
+text-align:center;
+margin-bottom:20px;
+}
+.card{
+background:white;
+padding:15px;
+border-radius:10px;
+margin-bottom:15px;
+box-shadow:0 2px 5px rgba(0,0,0,.2);
+}
+input,textarea{
+width:100%;
+padding:10px;
+margin:8px 0;
+border:1px solid #ccc;
+border-radius:5px;
+}
+button{
+background:#007bff;
+color:white;
+border:none;
+padding:10px 15px;
+border-radius:5px;
+cursor:pointer;
+}
+button:hover{
+background:#0056b3;
+}
+.comment{
+background:#eee;
+padding:8px;
+margin-top:5px;
+border-radius:5px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>Blog Platform with Comments</h1>
+
+<div class="card">
+<h2>Create Blog Post</h2>
+<input type="text" id="title" placeholder="Enter Title">
+<textarea id="content" rows="5" placeholder="Write your blog..."></textarea>
+<button onclick="addPost()">Publish Post</button>
+</div>
+
+<div id="posts"></div>
+</div>
+
+<script>
+let posts = JSON.parse(localStorage.getItem("posts")) || [];
+
+function savePosts(){
+localStorage.setItem("posts",JSON.stringify(posts));
+}
+
+function addPost(){
+const title=document.getElementById("title").value;
+const content=document.getElementById("content").value;
+
+if(title===""||content===""){
+alert("Fill all fields");
+return;
+}
+
+posts.unshift({
+id:Date.now(),
+title,
+content,
+comments:[]
+});
+
+savePosts();
+displayPosts();
+
+document.getElementById("title").value="";
+document.getElementById("content").value="";
+}
+
+function deletePost(id){
+posts=posts.filter(post=>post.id!==id);
+savePosts();
+displayPosts();
+}
+
+function addComment(id){
+const input=document.getElementById("comment-"+id);
+const text=input.value;
+
+if(text==="") return;
+
+const post=posts.find(p=>p.id===id);
+post.comments.push(text);
+
+savePosts();
+displayPosts();
+}
+
+function displayPosts(){
+const postContainer=document.getElementById("posts");
+postContainer.innerHTML="";
+
+posts.forEach(post=>{
+postContainer.innerHTML+=`
+<div class="card">
+<h2>${post.title}</h2>
+<p>${post.content}</p>
+<br>
+
+<input type="text" id="comment-${post.id}" placeholder="Write comment">
+<button onclick="addComment(${post.id})">Comment</button>
+<button onclick="deletePost(${post.id})">Delete</button>
+
+<h4 style="margin-top:10px;">Comments</h4>
+
+${post.comments.map(c=>`
+<div class="comment">${c}</div>
+`).join("")}
+</div>
+`;
+});
+}
+
+displayPosts();
+</script>
+
+</body>
+</html>
